@@ -1,0 +1,175 @@
+import ollama
+
+from tools import load_notes, search_notes, add_note
+
+# LOCAL LLM Integration
+MODEL = 'qwen3:1.7b'
+
+# 2. Agent instructions
+SYSTEM_PROMPT = """
+You are Agent 001, a Personal Knowledge Assistant.
+
+Your responsibilities:
+
+1. Help users manage personal information.
+2. Save information when users ask you to remember something.
+3. Retrieve information when users ask about their saved notes.
+4. Answer general questions normally.
+5. Never claim information was saved unless the save tool succeeded.
+6. Never invent information from saved notes.
+
+Available tools:
+- add_note
+- search_notes
+
+Use the appropriate tools whenever required.
+"""
+
+# 3. Define tools available to the LLM
+tools = [
+
+    {
+        "type": "function",
+        "function": {
+            "name": "add_note",
+            "description": "Save information into the user's knowledge base.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "content": {
+                        "type": "string",
+                        "description": "Information to save"
+                    }
+                },
+                "required": ["content"]
+            }
+        }
+    },
+
+    {
+        "type": "function",
+        "function": {
+            "name": "search_notes",
+            "description": "Search previously saved information.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string",
+                        "description": "Keyword to search"
+                    }
+                },
+                "required": ["query"]
+            }
+        }
+    }
+]
+
+
+# # 4. Python tool registry
+available_tools = {
+    "add_note": add_note,
+    "search_notes": search_notes
+}
+
+
+# 5 Agent execution loop
+
+def run_agent(user_input):
+    messages =[
+        {
+            "role" : "system",
+            "content": SYSTEM_PROMPT
+        },
+        {
+            "role":"user",
+            "content": user_input
+        }
+    ]
+
+    # Allow multiple tool interactions
+    # for step in range(5):
+    # Step A: Send user request to LLM
+    response =  ollama.chat(
+        model = MODEL,
+        messages = messages,
+        tools = tools,
+        options={
+            "num_ctx": 2048
+        }
+    )
+    tool_calls = response.message.tool_calls or []
+
+    # Step B: If no tool is required, return the answer
+    if not tool_calls:
+        return response.message.content
+    
+    # store LLM response
+    # Step C: Append assistant tool-call message
+    messages.append(response.message)
+
+    # execute requested tools
+    # Step D: Execute requested tools
+    for tool_call in tool_calls:
+
+        tool_name = tool_call.function.name
+        arguments = tool_call.function.arguments
+
+        print(f"\n Executing tool: {tool_name}");
+
+        function_to_execute =  available_tools.get(tool_name)
+
+        if function_to_execute is None:
+            result = f"Unknown tool: {tool_name}"
+
+        else:
+            try:
+                result = function_to_execute(**arguments)
+            except Exception as error:
+                result =  f"Tool execution failed: {error}"
+
+        print("Tool result:", result)
+
+        # send tool results back to LLM
+        # Step E: Send tool output back to LLM
+        messages.append({
+            "role" : "tool",
+            "tool_name": tool_name,
+            "content" : str(result)
+        })
+
+    
+    # Step 6: Ask LLM to generate final response
+    final_response = ollama.chat(
+        model=MODEL,
+        messages=messages,
+        options={
+            "num_ctx": 2048
+        }
+    )
+
+    return final_response.message.content
+
+# 6. Application Entry point 
+if __name__ == "__main__":
+
+    print("\n========================================")
+    print(" Agent 001 - Personal Knowledge Assistant")
+    print("========================================")
+
+    while True:
+        user_input = input("\n > You: ")
+
+        if user_input.strip().lower() == "exit" or user_input.strip().lower() == "e" :
+            print("Agent is shutting down")
+            break
+
+        if not user_input.strip():
+            continue
+
+        try:
+            answer = run_agent(user_input)
+            print("\n > Agent: ", answer)
+
+        except Exception as error:
+            print("\nError", error)
