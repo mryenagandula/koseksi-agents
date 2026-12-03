@@ -1,0 +1,56 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+.env/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+
+# Packaging and build output
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Test and coverage output
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Environment and secret files
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+
+# Local logs and runtime files
+*.log
+*.pid
+*.db
+*.sqlite
+*.sqlite3
+
+# VS Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python tools
+.ipynb_checkpoints/

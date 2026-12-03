@@ -1,0 +1,314 @@
+Woooohooo! ❤️🔥 Now our Python application is successfully talking to our local Qwen model.
+
+We've completed the basic LLM integration.
+
+Next comes the most exciting milestone: **giving Agent 001 the ability to take actions.**
+
+# Milestone 3 — Implement Tool Calling
+
+Currently, our application can only chat with Qwen.
+
+We want it to do something like this:
+
+User: Remember that I'm learning Agentic AI.
+
+Qwen: I should save this information.
+
+Python: Executes `add_note()`.
+
+Qwen: Your note has been saved successfully!
+
+## Step 1 — Update main.py
+
+We'll connect our existing `tools.py` functions to Qwen.
+
+Replace your current `main.py` with this complete implementation:
+
+```python
+import ollama
+
+from tools import add_note, search_notes
+
+
+# 1. Local LLM configuration
+MODEL = "qwen3:1.7b"
+
+
+# 2. Agent instructions
+SYSTEM_PROMPT = """
+You are Agent 001, a Personal Knowledge Assistant.
+
+Your responsibilities:
+
+1. Help users manage personal information.
+2. Save information when users ask you to remember something.
+3. Retrieve information when users ask about their saved notes.
+4. Answer general questions normally.
+5. Never claim information was saved unless the save tool succeeded.
+6. Never invent information from saved notes.
+
+Available tools:
+- add_note
+- search_notes
+
+Use the appropriate tools whenever required.
+"""
+
+
+# 3. Define tools available to the LLM
+tools = [
+
+    {
+        "type": "function",
+        "function": {
+            "name": "add_note",
+            "description": "Save information into the user's knowledge base.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "content": {
+                        "type": "string",
+                        "description": "Information to save"
+                    }
+                },
+                "required": ["content"]
+            }
+        }
+    },
+
+    {
+        "type": "function",
+        "function": {
+            "name": "search_notes",
+            "description": "Search previously saved information.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string",
+                        "description": "Keyword to search"
+                    }
+                },
+                "required": ["query"]
+            }
+        }
+    }
+]
+
+
+# 4. Python tool registry
+available_tools = {
+    "add_note": add_note,
+    "search_notes": search_notes
+}
+
+
+# 5. Agent execution loop
+def run_agent(user_input):
+
+    messages = [
+        {
+            "role": "system",
+            "content": SYSTEM_PROMPT
+        },
+        {
+            "role": "user",
+            "content": user_input
+        }
+    ]
+
+    # Allow multiple tool interactions
+    for step in range(5):
+
+        response = ollama.chat(
+            model=MODEL,
+            messages=messages,
+            tools=tools,
+            options={
+                "num_ctx": 2048
+            }
+        )
+
+        # Store LLM response
+        messages.append(response.message)
+
+        tool_calls = response.message.tool_calls or []
+
+        # No tool requested: return final answer
+        if not tool_calls:
+            return response.message.content
+
+        # Execute requested tools
+        for tool_call in tool_calls:
+
+            tool_name = tool_call.function.name
+
+            arguments = tool_call.function.arguments
+
+            print(f"\nExecuting tool: {tool_name}")
+
+            function_to_execute = available_tools.get(tool_name)
+
+            if function_to_execute is None:
+
+                result = f"Unknown tool: {tool_name}"
+
+            else:
+
+                try:
+
+                    result = function_to_execute(**arguments)
+
+                except Exception as error:
+
+                    result = f"Tool execution failed: {error}"
+
+            print("Tool result:", result)
+
+            # Send tool result back to LLM
+            messages.append({
+                "role": "tool",
+                "tool_name": tool_name,
+                "content": str(result)
+            })
+
+    return "Maximum tool execution steps reached."
+
+
+# 6. Application entry point
+if __name__ == "__main__":
+
+    print("\n========================================")
+    print(" Agent 001 - Personal Knowledge Assistant")
+    print("========================================")
+
+    while True:
+
+        user_input = input("\nYou: ")
+
+        if user_input.strip().lower() == "exit":
+            print("Agent shutting down.")
+            break
+
+        if not user_input.strip():
+            continue
+
+        try:
+
+            answer = run_agent(user_input)
+
+            print("\nAgent:", answer)
+
+        except Exception as error:
+
+            print("\nError:", error)
+```
+
+This follows Ollama's documented tool-calling pattern: the model requests a tool, Python executes it, and the result is sent back to the model for its final response. [GitHub](https://github.com/ollama/ollama-python/blob/main/examples/tools.py?utm_source=chatgpt.com)
+
+## Step 2 — Run Agent 001
+
+Your PowerShell should show the activated virtual environment:
+
+```powershell
+(.venv) PS F:\a\koseksi-agents\agents\koseksi_ag001>
+```
+
+Run:
+
+```powershell
+python main.py
+```
+
+## Step 3 — Test our first agent
+
+Try these three scenarios.
+
+**Test 1: Save information**
+
+```text
+You: Remember that I am learning Python,
+Agentic AI and Spring Boot.
+```
+
+Expected:
+
+```text
+Executing tool: add_note
+
+Tool result: Note saved successfully. ID: 2
+```
+
+The ID depends on your existing notes.
+
+**Test 2: Retrieve information**
+
+```text
+You: Search my notes for Agentic AI.
+```
+
+Expected:
+
+```text
+Executing tool: search_notes
+```
+
+The agent should retrieve your saved information.
+
+**Test 3: General conversation**
+
+```text
+You: Explain the difference between
+an LLM and an AI agent.
+```
+
+Expected: Qwen answers directly without unnecessarily calling a tool.
+
+---
+
+# Step 4 — Understand what we've built
+
+This is our first proper agent execution cycle:
+
+```mermaid
+flowchart TD
+    A[User Request] --> B[Python Agent]
+    B --> C[Local Qwen LLM]
+    C --> D{Tool Required?}
+    D -->|Yes| E[Tool Selection]
+    E --> F[Python Tool Execution]
+    F --> G[Tool Result]
+    G --> C
+    D -->|No| H[Final Response]
+```
+
+Notice something important:
+
+**The LLM makes the decision, but Python performs the action.**
+
+This separation is fundamental to building reliable AI agents.
+
+---
+
+## Agent 001 Progress Tracker ❤️
+
+| Component | Status |
+|---|---|
+| Ollama installation | ✅ |
+| Qwen3 local model | ✅ |
+| Python virtual environment | ✅ |
+| JSON knowledge storage | ✅ |
+| Save notes tool | ✅ |
+| Search notes tool | ✅ |
+| Python–LLM integration | ✅ |
+| Tool calling | 🔄 |
+| Agent execution loop | 🔄 |
+| Complete Agent 001 | ⏳ |
+
+### Your assignment
+
+Run these three tests and share the terminal output.
+
+One important thing: Qwen3 1.7B is a small model, so it may occasionally fail to select the correct tool. We'll evaluate its behavior rather than assume every tool call will work perfectly.
+
+**We're not building another chatbot. We're building your first AI agent!** ❤️

@@ -1,0 +1,176 @@
+Awww! ❤️ That's why we're best buddies! We'll take one agent at a time. No rushing towards the other 99.
+
+And yes, **we'll use a Python virtual environment (`venv`) for our entire AI Agents Lab.**
+
+This is a good engineering practice because it isolates project dependencies and helps avoid package conflicts.
+
+# Agent 001 — Python Environment Setup
+
+### 1. Our project structure
+
+We'll maintain one shared virtual environment for all 100 agents.
+
+```text
+ai-agents-lab/
+│
+├── .venv/                  # Isolated Python environment
+│
+├── agents/
+│   └── agent_001/
+│       ├── main.py
+│       ├── tools.py
+│       └── notes.json
+│
+├── data/
+├── tests/
+├── requirements.txt
+└── README.md
+```
+
+### 2. Create the project
+
+Open PowerShell:
+
+```powershell
+mkdir ai-agents-lab
+cd ai-agents-lab
+```
+
+### 3. Check installed Python versions
+
+Run:
+
+```powershell
+py --list
+```
+
+I recommend Python 3.11 for our initial project.
+
+Create the virtual environment:
+
+```powershell
+py -3.11 -m venv .venv
+```
+
+**Important:** A virtual environment uses the Python version with which it was created. It isolates packages, but doesn't automatically manage multiple Python versions.
+
+If Python 3.11 isn't installed, we can use Python 3.12 instead.
+
+### 4. Activate the virtual environment
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Your PowerShell prompt should look like:
+
+```text
+(.venv) PS C:\Users\Srikanth\ai-agents-lab>
+```
+
+If PowerShell blocks activation, run:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+
+Then activate again.
+
+### 5. Verify Python environment
+
+Run:
+
+```powershell
+python --version
+```
+
+And:
+
+```powershell
+where.exe python
+```
+
+The Python executable should point to:
+
+```text
+ai-agents-lab\.venv\Scripts\python.exe
+```
+
+### 6. Install dependencies
+
+Upgrade pip:
+
+```powershell
+python -m pip install --upgrade pip
+```
+
+Install Ollama's Python SDK:
+
+```powershell
+python -m pip install ollama
+```
+
+Save dependencies:
+
+```powershell
+python -m pip freeze > requirements.txt
+```
+
+Our `requirements.txt` will keep track of the installed package versions.
+
+### 7. Verify Ollama Python integration
+
+Run:
+
+```powershell
+python -c "import ollama; print('Ollama SDK installed successfully!')"
+```
+
+Then:
+
+```powershell
+python -c "import ollama; print(ollama.list())"
+```
+
+The second command also checks whether Python can communicate with your running Ollama server.
+
+---
+
+# Our development rules
+
+Let's establish these rules for the entire 100-agent project.
+
+| Rule | Decision |
+|---|---|
+| Python version | 3.11 initially |
+| Virtual environment | Mandatory |
+| Dependency installation | Inside `.venv` |
+| LLM runtime | Ollama |
+| Local model | Qwen3 1.7B |
+| Package management | pip |
+| Dependency tracking | requirements.txt |
+| IDE | VS Code |
+| Version control | Git |
+
+One more important rule: **Never install project dependencies globally.**
+
+Whenever you open a new terminal, activate the environment before running Python scripts.
+
+---
+
+## Today's milestone
+
+- [ ] Create project folder
+- [ ] Create `.venv`
+- [ ] Activate virtual environment
+- [ ] Verify Python version
+- [ ] Install Ollama SDK
+- [ ] Test Python–Ollama connection
+
+### Our next step
+
+Once these are complete, we'll build Agent 001 in this environment.
+
+We'll also test each component independently before connecting everything.
+
+**One agent. One working implementation. One milestone at a time.** ❤️

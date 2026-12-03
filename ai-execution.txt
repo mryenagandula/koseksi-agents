@@ -1,0 +1,61 @@
+(.venv) PS F:\a\koseksi-agents\agents\koseksi_ag001> py main.py
+
+========================================
+ Agent 001 - Personal Knowledge Assistant
+========================================
+
+ > You: Remember I need to prepare Java Full stack interview
+
+ Executing tool: add_note
+Tool result: Note saved successfully. ID: 8
+
+ > Agent:  Note "Prepare Java Full stack interview" saved successfully. ID: 8  
+Would you like help creating study materials or practicing interview questions?
+
+ > You: Remember for Kerala trip on december Dont miss
+
+ Executing tool: add_note
+Tool result: Note saved successfully. ID: 9
+
+ > Agent:  Note "Dont miss / Kerala trip on december" has been saved successfully with ID: 9. Let me know if you'd like to search for this note or need further assistance!
+
+ > You: Search for trips
+
+ Executing tool: search_notes
+Tool result: No results found
+
+ > Agent:  It seems there are no trips saved in your notes at the moment. Would you like to add a new trip, or is there something else I can assist you with? You can use the "add_note" tool to create a new trip entry.
+
+ > You: search for trip
+
+ Executing tool: search_notes
+Tool result: [{'id': 9, 'content': 'Dont miss / Kerala trip on december'}]
+
+ > Agent:  There is a saved note for a trip to Kerala scheduled for December. The note reads: "Dont miss / Kerala trip on december". Would you like me to help you with more details about this trip?
+
+ > You: give me the guide for how to visit kerala trip?
+
+ Executing tool: search_notes
+Tool result: [{'id': 9, 'content': 'Dont miss / Kerala trip on december'}]
+
+ > Agent:  Here's a guide to visiting Kerala based on the note found:
+
+**Best Time to Visit**:  
+December is ideal for a Kerala trip, as the weather is pleasant with moderate temperatures (15°C to 25°C). The monsoon season (June to September) is also popular, but avoid the rainy months (July to August) for better travel experiences.
+
+**Must-Visit Places**:  
+- **Coimbatore**: Known for its historic temples (like the Coimbatore Temple) and vibrant markets.  
+- **Kerala Backwaters**: Explore the serene backwaters of Kerala, like Kovalam or Kunnithalai.  
+- **Idukki**: Visit the Tiger's Nest and the Kaveri River.  
+- **Munnar**: Explore the hill stations with lush green valleys and tea plantations.  
+
+**Essential Tips**:  
+1. **Pack light**: Kerala's weather is humid, so bring breathable clothing.  
+2. **Transport**: Rent a scooter for flexibility, or use public transport like buses.  
+3. **Food**: Try local dishes like Kerala Thalassery, Kappad, and Kuttapam.  
+
+Let me know if you need more details! 🌴
+
+ > You: e
+Agent is shutting down
+(.venv) PS F:\a\koseksi-agents\agents\koseksi_ag001> 
