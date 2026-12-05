@@ -4,6 +4,8 @@ import json;
 # importing path for load the json file (notes.json) using Path and file system
 from pathlib import Path;
 
+import re
+
 # creating file object
 NOTES_FILE = Path(__file__).with_name("notes.json");
 
@@ -62,23 +64,46 @@ def add_note(content: str):
     return f"Note saved successfully. ID: {next_id}"
 
 def search_notes(query:str):
-    """Searching data from the notes based on query"""
+    """Search information in the knowledge base"""
 
     # load the notes into notes variable
-    notes=  load_notes();
+    notes =  load_notes();
 
-    # fetching the results based on the query
-    results =[
-        note for note in notes
-        if query.lower() in note["content"].lower()
-    ]
+    query_words = normalize_words(query)
+
+    if not query_words:
+        return "Please provide a search keyword"
+
+    results = []
+
+    for note in notes: 
+        note_words = normalize_words(note["content"])
+
+        if query_words.issubset(note_words):
+            results.append(note)
+
 
     if not results:
-        return "No results found"
+        return "No Matching notes found."
+    
+    return results;
 
-    return results
+def normalize_words(text:str):
+    words =  re.findall(r"[a-z0-9]+", text.lower())
 
+    normalized = set();
 
+    for word in words:
+
+        if len(word) > 4 and word.endswith("ies"):
+            word = word[:-3] + "y"
+
+        elif len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
+            word = word[:-1]
+
+        normalized.add(word)
+
+    return normalized
 
     
 

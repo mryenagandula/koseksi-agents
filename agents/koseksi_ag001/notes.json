@@ -34,5 +34,41 @@
     {
         "id": 9,
         "content": "Dont miss / Kerala trip on december"
+    },
+    {
+        "id": 10,
+        "content": "Practice need code course, tutorials important"
+    },
+    {
+        "id": 11,
+        "content": "Roadmap.sh ai engineer tutorial"
+    },
+    {
+        "id": 12,
+        "content": "Practice at least one leetcode problem"
+    },
+    {
+        "id": 13,
+        "content": "Practice java problem in hacker rank"
+    },
+    {
+        "id": 14,
+        "content": "Code ride tasks are expiring soon and practice problems in code ride"
+    },
+    {
+        "id": 15,
+        "content": "Practice one problem in coding bat.com"
+    },
+    {
+        "id": 16,
+        "content": "complete one complete tutorial either AWS/Ai engineer on udemy"
+    },
+    {
+        "id": 17,
+        "content": "complete one complete tutorial either AWS/Ai engineer on linkedin learning"
+    },
+    {
+        "id": 18,
+        "content": "Listen to kuku fm"
     }
 ]
