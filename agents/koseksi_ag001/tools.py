@@ -66,6 +66,17 @@ def add_note(content: str):
 def search_notes(query:str):
     """Search information in the knowledge base"""
 
+    # Validate LLM-generated arguments
+    if isinstance(query, dict):
+        query = (
+            query.get("query") 
+            or query.get("keyword")
+            or query.get("term")
+        )
+
+    if not isinstance(query, str) or not query.strip():
+        return "Invalid search query. Please provide a keyword"
+    
     # load the notes into notes variable
     notes =  load_notes();
 

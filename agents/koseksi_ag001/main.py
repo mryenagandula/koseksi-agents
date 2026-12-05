@@ -2,6 +2,8 @@ import ollama
 
 from tools import load_notes, search_notes, add_note
 
+import re
+
 # LOCAL LLM Integration
 MODEL = 'qwen3:1.7b'
 
@@ -85,6 +87,50 @@ available_tools = {
 # 5 Agent execution loop
 
 def run_agent(user_input):
+    search_query =  extract_search_query(user_input)
+
+    if search_query:
+
+        print("\nExecuting tool: search_notes")
+
+        result = search_notes(search_query)
+        print("Tool result", result)
+
+        # Ask LLM to explain the retrieved results
+        response = ollama.chat(
+            model=MODEL,
+            messages=[
+                {
+                    "role": "system",
+                    "content": """
+                    You are a Personal Knowledge Assistant.
+
+                    Answer using only the supplied search results.
+
+                    Do not invent saved notes or information.
+
+                    If no matching notes were found,
+                    clearly tell the user.
+                    """
+                },
+                {
+                    "role": "user",
+                    "content": f"""
+                    User question: {user_input}
+
+                    Search keyword: {search_query}
+
+                    Retrieved notes: {result}
+                    """
+                }
+            ],
+            options={
+                "num_ctx": 2048
+            }
+        )
+
+        return response.message.content
+
     messages =[
         {
             "role" : "system",
@@ -158,6 +204,38 @@ def run_agent(user_input):
     )
 
     return final_response.message.content
+
+
+def extract_search_query(user_input: str):
+
+    patterns=[
+        r"search\s+(?:my\s+)?notes?\s+(?:for|about)\s+(.+)",
+        r"search\s+for\s+(.+)",
+        r"find\s+(?:my\s+)?notes?\s+(?:for|about)\s+(.+)"
+    ]
+
+    for pattern in patterns:
+
+        match = re.search(
+            pattern,
+            user_input,
+            re.IGNORECASE
+        )
+
+        if match:
+            query = match.group(1).strip().strip("\"'")
+
+            query = re.sub(
+                r"^(my|the|a|an)\s+",
+                "",
+                query,
+                flags=re.IGNORECASE
+            )
+
+            return query
+
+    return None
+
 
 # 6. Application Entry point 
 if __name__ == "__main__":
