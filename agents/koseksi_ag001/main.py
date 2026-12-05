@@ -23,6 +23,15 @@ Available tools:
 - search_notes
 
 Use the appropriate tools whenever required.
+
+Important accuracy rules:
+
+1. Never invent information.
+2. Treat saved notes as personal information, not verified external facts.
+3. You do not have access to live internet or current databases.
+4. For current or location-specific information that you cannot verify,
+   clearly tell the user that verification is needed.
+5. Never fabricate travel destinations, prices, schedules or weather.
 """
 
 # 3. Define tools available to the LLM
